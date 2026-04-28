@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stok Bahan Ajar - SITTA UT</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@unocss/reset/tailwind.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        window.__unocss = {
+            theme: {
+                colors: {
+                    primary: '#003366',
+                    secondary: '#FFCC00',
+                    accent: '#005DAA',
+                }
+            },
+            shortcuts: {
+                'nav-link': 'flex items-center gap-2 py-2 px-3 text-white/80 hover:text-secondary transition-all duration-200 font-bold text-sm',
+                'nav-link-active': 'flex items-center gap-2 py-2 px-3 text-secondary font-black text-sm border-b-2 border-secondary',
+                'btn-primary': 'bg-primary text-white px-6 py-2.5 rounded-xl hover:bg-accent transition-all duration-200 font-bold shadow-lg active:scale-95',
+                'btn-secondary': 'bg-secondary text-primary px-6 py-2.5 rounded-xl hover:bg-yellow-400 transition-all duration-200 font-bold shadow-lg active:scale-95',
+                'input-field': 'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/5 focus:border-primary transition-all duration-200',
+                'table-header': 'px-6 py-4 text-left text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100',
+                'table-cell': 'px-6 py-5 whitespace-nowrap text-sm text-gray-700',
+                'modal-overlay': 'fixed inset-0 bg-primary/40 backdrop-blur-sm flex items-center justify-center z-50 transition-all duration-300',
+                'modal-content': 'bg-white p-8 lg:p-10 rounded-3xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto transform transition-all duration-300 scale-100',
+                'btn-logout': 'text-[10px] bg-red-600 text-white px-3 py-1.5 rounded-lg hover:bg-red-700 transition-all duration-200 font-black uppercase tracking-widest'
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <style>
+        [un-cloak] { display: none; }
+        body { font-family: 'Inter', sans-serif; }
+        .modal-hidden { opacity: 0; pointer-events: none; visibility: hidden; }
+        .modal-hidden .modal-content { transform: scale(0.95); }
+    </style>
+</head>
+<body class="bg-[#F8F9FA]" un-cloak>
+
+    <div class="min-h-screen flex flex-col">
+        <!-- Minimalist Top Nav -->
+        <nav class="bg-primary shadow-lg sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-secondary p-1.5 rounded-lg">
+                            <span class="text-primary font-black text-lg">S</span>
+                        </div>
+                        <span class="text-white font-black text-xl tracking-tighter">SITTA</span>
+                    </div>
+                    <div class="hidden md:flex items-center space-x-4">
+                        <a href="dashboard.html" class="nav-link">Dashboard</a>
+                        <a href="stok.html" class="nav-link-active">Stok</a>
+                        <a href="tracking.html" class="nav-link">Tracking</a>
+                        <button id="logoutBtn" class="btn-logout ml-4">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 max-w-7xl mx-auto w-full p-4 lg:p-8 space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                <div>
+                    <h2 class="text-3xl font-black text-primary tracking-tight">Katalog Stok</h2>
+                    <p class="text-gray-500 text-sm mt-1">Gudang Bahan Ajar Universitas Terbuka</p>
+                </div>
+                <button id="addStockBtn" class="btn-secondary flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    Tambah Stok Baru
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-4 items-center">
+                <div class="relative flex-1 w-full">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+                    <input type="text" id="searchBahanAjar" class="input-field pl-12" placeholder="Cari Nama, Kode Barang, atau Lokasi...">
+                </div>
+                <div class="flex items-center gap-3 bg-gray-50 px-4 py-2 rounded-xl border border-gray-200">
+                    <span id="userNameStok" class="text-sm font-black text-primary">User Name</span>
+                </div>
+            </div>
+
+            <!-- Table Container -->
+            <div class="bg-white rounded-3xl shadow-md border border-gray-100 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50/50 text-primary">
+                                <th class="table-header">Visual</th>
+                                <th class="table-header">Identitas</th>
+                                <th class="table-header">Spesifikasi</th>
+                                <th class="table-header">Lokasi</th>
+                                <th class="table-header text-right">Stok</th>
+                                <th class="table-header text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stokTableBody">
+                            <!-- Data injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Add Stock -->
+    <div id="addStockModal" class="modal-overlay modal-hidden">
+        <div class="modal-content border-t-8 border-secondary">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-3xl font-black text-primary tracking-tight">Input Stok Baru</h2>
+                    <p class="text-gray-500 text-sm mt-1">Isi formulir untuk penambahan aset gudang.</p>
+                </div>
+                <button class="closeModal text-gray-400 hover:text-red-500 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <form id="addStockForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Nama Bahan Ajar</label>
+                    <input type="text" id="newNama" class="input-field" placeholder="Masukkan nama barang" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Kode Barang</label>
+                    <input type="text" id="newKode" class="input-field" placeholder="SKU" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Lokasi</label>
+                    <input type="text" id="newLokasi" class="input-field" placeholder="Gudang" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Jenis</label>
+                    <select id="newJenis" class="input-field">
+                        <option value="BMP">BMP</option>
+                        <option value="Non-BMP">Non-BMP</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Edisi</label>
+                    <input type="number" id="newEdisi" class="input-field" value="1" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2">Stok Awal</label>
+                    <input type="number" id="newStok" class="input-field" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2">URL Cover</label>
+                    <input type="text" id="newCover" class="input-field" placeholder="image/cover.jpg">
+                </div>
+                <div class="md:col-span-2 flex gap-4 mt-6">
+                    <button type="submit" class="flex-1 btn-primary py-4">Simpan Data</button>
+                    <button type="button" class="closeModal flex-1 bg-gray-100 text-gray-600 py-4 rounded-xl font-bold hover:bg-gray-200 transition-colors">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

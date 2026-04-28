@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking - SITTA UT</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@unocss/reset/tailwind.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        window.__unocss = {
+            theme: {
+                colors: {
+                    primary: '#003366',
+                    secondary: '#FFCC00',
+                    accent: '#005DAA',
+                }
+            },
+            shortcuts: {
+                'nav-link': 'flex items-center gap-2 py-2 px-3 text-white/80 hover:text-secondary transition-all duration-200 font-bold text-sm',
+                'nav-link-active': 'flex items-center gap-2 py-2 px-3 text-secondary font-black text-sm border-b-2 border-secondary',
+                'btn-primary': 'bg-primary text-white px-8 py-3 rounded-xl hover:bg-accent transition-all duration-200 font-bold shadow-lg shadow-blue-900/20 active:scale-95',
+                'input-field': 'w-full px-5 py-3.5 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-primary/5 focus:border-primary transition-all duration-200',
+                'timeline-item': 'relative pl-10',
+                'timeline-dot': 'absolute left-0 top-1 w-5 h-5 rounded-full border-4 border-white shadow-md z-10',
+                'btn-logout': 'text-[10px] bg-red-600 text-white px-3 py-1.5 rounded-lg hover:bg-red-700 transition-all duration-200 font-black uppercase tracking-widest'
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <style>
+        [un-cloak] { display: none; }
+        body { font-family: 'Inter', sans-serif; }
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            left: 9px;
+            top: 24px;
+            bottom: -24px;
+            width: 2px;
+            background: #E5E7EB;
+        }
+        .timeline-item:last-child .timeline-line::before { display: none; }
+    </style>
+</head>
+<body class="bg-[#F8F9FA]" un-cloak>
+
+    <div class="min-h-screen flex flex-col">
+        <!-- Minimalist Top Nav -->
+        <nav class="bg-primary shadow-lg sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center gap-2">
+                        <div class="bg-secondary p-1.5 rounded-lg">
+                            <span class="text-primary font-black text-lg">S</span>
+                        </div>
+                        <span class="text-white font-black text-xl tracking-tighter">SITTA</span>
+                    </div>
+                    <div class="hidden md:flex items-center space-x-4">
+                        <a href="dashboard.html" class="nav-link">Dashboard</a>
+                        <a href="stok.html" class="nav-link">Stok</a>
+                        <a href="tracking.html" class="nav-link-active">Tracking</a>
+                        <button id="logoutBtn" class="btn-logout ml-4">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="flex-1 max-w-4xl mx-auto w-full p-4 lg:p-8 space-y-8">
+            <!-- Search Card -->
+            <section class="bg-white p-8 lg:p-10 rounded-3xl shadow-md border border-gray-100">
+                <div class="mb-8">
+                    <h2 class="text-3xl font-black text-primary tracking-tight mb-2">Lacak Paket UT</h2>
+                    <p class="text-gray-500 font-medium">Masukkan Nomor Delivery Order (DO) untuk status pengiriman.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="flex-1 relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">📦</span>
+                        <input type="text" id="doInput" class="input-field pl-12" placeholder="Contoh: 2023001234">
+                    </div>
+                    <button id="trackBtn" class="btn-primary">Lacak Sekarang</button>
+                </div>
+            </section>
+
+            <!-- Tracking Result -->
+            <div id="trackingResult" class="hidden">
+                <div class="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+                    <!-- Status Banner -->
+                    <div class="bg-primary/5 p-8 border-b border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                        <div>
+                            <p class="text-[10px] font-black text-primary/40 uppercase tracking-[0.2em] mb-1">Nomor DO</p>
+                            <h3 id="resNoDo" class="text-3xl font-black text-primary tracking-tighter">--</h3>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] font-black text-primary/40 uppercase tracking-[0.2em] mb-2">Status Saat Ini</p>
+                            <span id="resStatus" class="bg-secondary text-primary px-5 py-2 rounded-xl text-xs font-black uppercase shadow-sm tracking-widest">--</span>
+                        </div>
+                    </div>
+
+                    <div class="p-8 lg:p-10 space-y-12">
+                        <!-- Progress Bar Section -->
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-end">
+                                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Progress Logistik</p>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-3">
+                                <div id="resProgressBar" class="h-3 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                            </div>
+                            <div class="grid grid-cols-4 text-[9px] font-black text-gray-400 uppercase tracking-widest">
+                                <span>Diproses</span>
+                                <span class="text-center">Dikirim</span>
+                                <span class="text-center">Transit</span>
+                                <span class="text-right">Diterima</span>
+                            </div>
+                        </div>
+
+                        <!-- Info Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 p-6 bg-gray-50 rounded-2xl border border-gray-100">
+                            <div>
+                                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Penerima</p>
+                                <p id="resNama" class="font-black text-gray-800">--</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Ekspedisi</p>
+                                <p id="resEkspedisi" class="font-black text-gray-800">--</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Tgl Kirim</p>
+                                <p id="resTanggal" class="font-black text-gray-800">--</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Paket</p>
+                                <p id="resPaket" class="font-black text-gray-800">--</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Total</p>
+                                <p id="resTotal" class="font-black text-primary">--</p>
+                            </div>
+                        </div>
+
+                        <!-- Timeline -->
+                        <div>
+                            <h4 class="text-lg font-black text-primary tracking-tight mb-8 uppercase tracking-widest">Riwayat Perjalanan</h4>
+                            <div id="timeline" class="space-y-0">
+                                <!-- Timeline items injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Not Found View -->
+            <div id="trackingNotFound" class="hidden text-center py-20 bg-white rounded-3xl shadow-md border border-gray-100">
+                <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl">🔍</div>
+                <h3 class="text-xl font-black text-primary tracking-tight">DO Tidak Ditemukan</h3>
+                <p class="text-gray-500 text-sm mt-2">Mohon periksa kembali nomor DO yang Anda masukkan.</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

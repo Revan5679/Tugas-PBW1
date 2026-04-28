@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SITTA UT</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@unocss/reset/tailwind.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        window.__unocss = {
+            theme: {
+                colors: {
+                    primary: '#003366',
+                    secondary: '#FFCC00',
+                    accent: '#005DAA',
+                },
+                fontFamily: {
+                    sans: 'Inter, system-ui, sans-serif',
+                }
+            },
+            shortcuts: {
+                'btn-primary': 'bg-secondary text-primary px-6 py-2.5 rounded-lg hover:bg-yellow-400 transition-all duration-300 font-bold shadow-md active:scale-95',
+                'input-field': 'w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200',
+                'glass-card': 'bg-white/90 backdrop-blur-md border border-white/20 shadow-2xl rounded-2xl p-8',
+                'modal-overlay': 'fixed inset-0 bg-primary/40 backdrop-blur-sm flex items-center justify-center z-50 transition-all duration-300',
+                'modal-content': 'bg-white p-8 rounded-2xl shadow-2xl max-w-md w-full mx-4 transform transition-all duration-300 scale-100',
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@unocss/runtime"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <style>
+        [un-cloak] { display: none; }
+        body { font-family: 'Inter', sans-serif; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-hidden { opacity: 0; pointer-events: none; visibility: hidden; }
+        .modal-hidden .modal-content { transform: scale(0.95); }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-[#f8f9fa] to-[#e9ecef] min-h-screen flex items-center justify-center p-4" un-cloak>
+
+    <main class="w-full max-w-md fade-in">
+        <div class="text-center mb-10">
+            <div class="inline-block p-4 bg-primary rounded-2xl shadow-lg mb-4">
+                <h1 class="text-4xl font-black text-secondary tracking-tighter">SITTA</h1>
+            </div>
+            <p class="text-primary font-bold tracking-wide uppercase text-sm">Sistem Informasi Tambahan Bahan Ajar</p>
+            <div class="h-1.5 w-16 bg-secondary mx-auto mt-3 rounded-full"></div>
+        </div>
+
+        <div class="glass-card shadow-md">
+            <h2 class="text-2xl font-bold text-primary mb-6 text-center">Login Portal</h2>
+            <form id="loginForm" class="space-y-5">
+                <div>
+                    <label for="email" class="block text-xs font-black text-primary uppercase tracking-widest mb-2 ml-1">Email Civitas</label>
+                    <input type="email" id="email" class="input-field" placeholder="username@ut.ac.id" required>
+                </div>
+                <div>
+                    <label for="password" class="block text-xs font-black text-primary uppercase tracking-widest mb-2 ml-1">Password</label>
+                    <input type="password" id="password" class="input-field" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="w-full btn-primary text-lg mt-2">Masuk ke Sistem</button>
+            </form>
+
+            <div class="mt-8 flex justify-between text-xs font-black uppercase tracking-widest">
+                <a href="#" id="lupaPasswordBtn" class="text-accent hover:text-primary transition-colors border-b-2 border-transparent hover:border-primary">Lupa Password?</a>
+                <a href="#" id="daftarBtn" class="text-primary hover:text-accent transition-colors border-b-2 border-transparent hover:border-accent">Daftar Akun</a>
+            </div>
+        </div>
+        
+        <p class="text-center mt-8 text-gray-500 text-[10px] font-bold uppercase tracking-widest">© 2026 Universitas Terbuka</p>
+    </main>
+
+    <!-- Modal Lupa Password -->
+    <div id="lupaPasswordModal" class="modal-overlay modal-hidden">
+        <div class="modal-content border-4 border-secondary">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="bg-secondary p-2 rounded-lg text-primary text-2xl font-bold">🔑</div>
+                <h2 class="text-2xl font-black text-primary tracking-tight">Lupa Password</h2>
+            </div>
+            <p class="text-gray-700 leading-relaxed mb-6 font-medium">
+                Silakan hubungi <span class="font-black text-primary underline">administrator pusat</span> atau unit kerja masing-masing untuk reset password Anda.
+            </p>
+            <button class="closeModal btn-primary w-full shadow-lg">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Modal Daftar -->
+    <div id="daftarModal" class="modal-overlay modal-hidden">
+        <div class="modal-content border-4 border-primary">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="bg-primary p-2 rounded-lg text-secondary text-2xl font-bold">📝</div>
+                <h2 class="text-2xl font-black text-primary tracking-tight">Daftar Akun</h2>
+            </div>
+            <p class="text-gray-700 leading-relaxed mb-6 font-medium">
+                Pendaftaran akun hanya dapat dilakukan melalui <span class="font-black text-primary underline">Bagian Kepegawaian</span> atau Admin SITTA Pusat.
+            </p>
+            <button class="closeModal btn-primary w-full shadow-lg">Tutup</button>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
